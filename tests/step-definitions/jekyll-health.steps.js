@@ -8,7 +8,8 @@ const { Then } = require('@cucumber/cucumber');
 const h = require('./jekyll-support');
 
 /**
- * Crawl the site from its home page and the current page, through its pages, its feed and its sitemap, and request
+ * Crawl the site from its home page and the current page, through its pages, its feed and its sitemap (when it has
+ * them), and request
  * every internal link and asset they carry (a, link, script, img, source, iframe: href, src, srcset): each must answer
  * 200 (after redirects). Not followed, and counted in the report: links to another address (the outside-request step's
  * job), fragment-only links ("#top"), and mailto:, tel:, javascript: and data: links. The crawl reads at most
@@ -29,7 +30,8 @@ Then(/^every internal link of the static site should answer 200, skipping off-si
   const queue = [];
   const found = new Map(); // address -> the first page it was found on
   const skipped = { offSite: 0, fragment: 0, other: 0 };
-  const add = (raw, from) => {
+  const linked = new Set(); // addresses a page, the feed or the sitemap links to (not only a seed of the crawl)
+  const add = (raw, from, seed = false) => {
     const v = String(raw).trim();
     if (!v) return;
     if (v.startsWith('#')) { skipped.fragment += 1; return; }
@@ -38,12 +40,14 @@ Then(/^every internal link of the static site should answer 200, skipping off-si
     try { u = new URL(v, from); } catch (e) { found.has(v) || found.set(v, from); queue.push(v); return; }
     if (u.origin !== own) { skipped.offSite += 1; return; }
     u.hash = '';
+    if (!seed) linked.add(u.href);
     if (!found.has(u.href)) { found.set(u.href, from); queue.push(u.href); }
   };
-  add(`${h.base(this)}/`, `${h.base(this)}/`);
-  if (this.page && this.page.url().startsWith(own)) add(this.page.url(), this.page.url());
-  add(h.at(this, s.feed), `${h.base(this)}/`);
-  add(h.at(this, s.sitemap), `${h.base(this)}/`);
+  add(`${h.base(this)}/`, `${h.base(this)}/`, true);
+  if (this.page && this.page.url().startsWith(own)) add(this.page.url(), this.page.url(), true);
+  // The feed and the sitemap are seeds of the crawl when the site has them: one it does not have is no broken link.
+  const optional = new Set();
+  for (const p of [s.feed, s.sitemap]) { const u = new URL(h.at(this, p)); u.hash = ''; optional.add(u.href); add(u.href, `${h.base(this)}/`, true); }
   const broken = [];
   let pages = 0;
   let checked = 0;
@@ -59,6 +63,7 @@ Then(/^every internal link of the static site should answer 200, skipping off-si
       continue;
     }
     checked += 1;
+    if (res.status() === 404 && optional.has(url) && !linked.has(url)) { checked -= 1; continue; }
     if (res.status() !== 200) { broken.push(`${h.pathOf(this, url)} (${res.status()}), linked from ${h.pathOf(this, found.get(url))}`); continue; }
     const type = res.headers()['content-type'] || '';
     if (/html/.test(type)) {

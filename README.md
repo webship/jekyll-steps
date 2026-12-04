@@ -199,7 +199,8 @@ Each step's JSDoc in `tests/step-definitions/` gives five examples of its phrasi
 
 ### What "every internal link" means
 
-The crawl starts at the home page, the page the browser is on, the feed and the sitemap. It requests every address on
+The crawl starts at the home page, the page the browser is on, and the feed and the sitemap when the site has them (one
+it does not have is no broken link, unless a page links to it). It requests every address on
 the site's own address that their pages carry (the `href` and `src` of `a`, `link`, `script`, `img`, `source`, `iframe`
 and `area`, and the first address of each `srcset`), and reads each HTML page it reaches for more. Each must answer 200,
 after redirects. It does not follow, and counts in the report:

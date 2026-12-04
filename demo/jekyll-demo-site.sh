@@ -145,8 +145,10 @@ written to test a static site, one page at a time.
 See [the first frost](/2026/01/14/the-first-frost/) or [all the notes](/).
 ABOUT
 
-# The gems stay with the site (the official Ruby image points BUNDLE_APP_CONFIG elsewhere, so an env var, not a config).
-export BUNDLE_PATH="${BUNDLE_PATH:-vendor/bundle}"
-bundle install --quiet
+# The gems stay with the site (the official Ruby image points BUNDLE_APP_CONFIG elsewhere, so an env var, not a
+# config), unless the gems are the system's (BUNDLE_PATH__SYSTEM: the Webship Workspace's plugin installs them into its
+# image). Gems already installed are taken first.
+[ -n "${BUNDLE_PATH__SYSTEM:-}" ] || export BUNDLE_PATH="${BUNDLE_PATH:-vendor/bundle}"
+bundle install --prefer-local --quiet
 bundle exec jekyll build --quiet
 echo "The demo site ${SITE}: Jekyll $(bundle exec jekyll -v | awk '{print $2}') on Ruby $(ruby -e 'print RUBY_VERSION'), $(find _site -name '*.html' | wc -l) pages."
