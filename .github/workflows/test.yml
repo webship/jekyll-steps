@@ -25,20 +25,28 @@ jobs:
     # Two lines of the static site generator, each building a demo site of our own (made-up posts, a draft, a future
     # post, an unpublished one) on the official Ruby image by its digest, served as static files
     # (.github/scripts/build-demo.sh):
-    #   4.4.1  the latest;
-    #   4.3.4  the line before.
+    #   4.4.1 on Ruby 3.4.13  the latest, on the Ruby it is proven on;
+    #   4.3.4 on Ruby 3.4.13  the line before;
+    #   4.4.1 on Ruby 4.0.10  the latest on the next Ruby.
     # On each: the suite twice (it leaves the demo as it found it) and the assertions that must fail.
-    name: jekyll-steps on Jekyll ${{ matrix.line }}
+    name: jekyll-steps on Jekyll ${{ matrix.line }}, Ruby ${{ matrix.ruby }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        line: ['4.4.1', '4.3.4']
+        include:
+          - line: '4.4.1'
+            ruby: '3.4'
+          - line: '4.3.4'
+            ruby: '3.4'
+          - line: '4.4.1'
+            ruby: '4.0'
     env:
       HEADLESS: 'true'
       FORCE_COLOR: '1'
       LINE: ${{ matrix.line }}
+      DEMO_RUBY: ${{ matrix.ruby }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -69,20 +77,19 @@ jobs:
 
       - name: Run the test suite
         env:
-          REPORT_NAME: cucumber_report-${{ matrix.line }}
-          WEBSHIP_REPORT_NAME: jekyll-steps, Jekyll ${{ matrix.line }}
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-ruby-${{ matrix.ruby }}
+          WEBSHIP_REPORT_NAME: jekyll-steps, Jekyll ${{ matrix.line }}, Ruby ${{ matrix.ruby }}
         run: npx cucumber-js
 
       - name: Run it again (it leaves the demo as it found it)
         env:
-          REPORT_NAME: cucumber_report-${{ matrix.line }}-again
-          WEBSHIP_REPORT_NAME: jekyll-steps, Jekyll ${{ matrix.line }}, again
+          REPORT_NAME: cucumber_report-${{ matrix.line }}-ruby-${{ matrix.ruby }}-again
+          WEBSHIP_REPORT_NAME: jekyll-steps, Jekyll ${{ matrix.line }}, Ruby ${{ matrix.ruby }}, again
         run: npx cucumber-js
 
       - name: Run the assertions that must fail
         run: npm run test:must-fail
 
-      # The server logs the sessions' tokens it ends (32 hex digits): masked here.
       - name: The demo's logs
         if: failure()
         run: docker logs --tail 150 "jekyll-steps-${LINE//./-}" 2>&1 || true
@@ -91,7 +98,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cucumber-report-${{ matrix.line }}
+          name: cucumber-report-${{ matrix.line }}-ruby-${{ matrix.ruby }}
           path: tests/reports/
           retention-days: 14
           if-no-files-found: ignore
@@ -100,8 +107,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: failure-screenshots-${{ matrix.line }}
-          # The pictures only: a capture's HTML holds what the page's fields held.
+          name: failure-screenshots-${{ matrix.line }}-ruby-${{ matrix.ruby }}
           path: |
             screenshots/*.png
             videos/
