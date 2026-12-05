@@ -29,7 +29,7 @@ Feature: Assertions that must fail on the demo site
     When I open the static site post "The first frost"
 
   Scenario: The wrong date of a post
-    Fails with: The static site post is dated "2026-01-14T09:00:00+00:00", not 2026-01-15.
+    Fails with: The static site post is dated "2026-01-14T
     Given I am on "/2026/01/14/the-first-frost/"
     Then the static site post should be dated "2026-01-15"
 
@@ -85,13 +85,13 @@ Feature: Assertions that must fail on the demo site
 
   @other-address
   Scenario: The feed and the sitemap on another address
-    Fails with: The static site's feed and sitemap carry the address http://127.0.0.1:
+    Fails with: The static site's feed and sitemap carry the address http
     Given I am on the homepage
     Then the static site's feed and sitemap should use the site's own address
 
   @other-address
   Scenario: The canonical address on another address
-    Fails with: The static site page names http://127.0.0.1:
+    Fails with: The static site page names http
     Given I am on "/about/"
     Then the static site page should have its own canonical address
 

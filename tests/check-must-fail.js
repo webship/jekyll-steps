@@ -32,10 +32,13 @@ const reportName = `must-fail-${line}`;
 const lane = ['@must-fail', 'not @wip'].join(' and ');
 const features = fs.readdirSync(path.join(root, 'tests', 'must-fail')).filter((file) => file.endsWith('.feature')).map((file) => `tests/must-fail/${file}`);
 
+// The same site under another name only exists for a site served on this machine (127.0.0.1 and localhost): for one at
+// another address the @other-address scenarios are left out, and the summary says so.
+const local = ['127.0.0.1', 'localhost'].includes(new URL(launchUrl).hostname);
 const runs = [
   [`${process.env.MUST_FAIL_TAGS || lane} and not @unreachable and not @other-address`, reportName, {}],
   [`${lane} and @unreachable`, `${reportName}-unreachable`, { LAUNCH_URL: 'http://127.0.0.1:9' }],
-  [`${lane} and @other-address`, `${reportName}-other-address`, { LAUNCH_URL: otherName.href.replace(/\/$/, '') }],
+  ...(local ? [[`${lane} and @other-address`, `${reportName}-other-address`, { LAUNCH_URL: otherName.href.replace(/\/$/, '') }]] : []),
 ];
 const reports = runs.map(([, name]) => path.join(root, 'tests', 'reports', `${name}.json`));
 for (const r of reports) fs.rmSync(r, { force: true });
@@ -75,10 +78,12 @@ for (const feature of reports.flatMap((r) => JSON.parse(fs.readFileSync(r, 'utf8
 }
 
 if (!count) problems.push('No must-fail scenario ran.');
-const expected = features.reduce((n, f) => n + (fs.readFileSync(path.join(root, f), 'utf8').match(/^\s*Scenario:/gm) || []).length, 0);
+const all = features.reduce((n, f) => n + (fs.readFileSync(path.join(root, f), 'utf8').match(/^\s*Scenario:/gm) || []).length, 0);
+const otherAddress = features.reduce((n, f) => n + (fs.readFileSync(path.join(root, f), 'utf8').match(/^\s*@other-address\s*\n\s*Scenario:/gm) || []).length, 0);
+const expected = local ? all : all - otherAddress;
 if (!process.env.MUST_FAIL_TAGS && count !== expected) problems.push(`${count} must-fail scenario(s) ran, not the ${expected} of tests/must-fail/.`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s) in ${count} must-fail scenario(s):\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`\n${count} must-fail scenarios on Jekyll ${line}: each failed at its last step with the announced message and a hint.`);
+console.log(`\n${count} must-fail scenarios on Jekyll ${line}: each failed at its last step with the announced message and a hint.${local ? '' : ` The ${otherAddress} @other-address scenario(s) were left out: ${launchUrl} has no second name on this machine.`}`);

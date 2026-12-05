@@ -45,9 +45,17 @@ plugins:
 paginate: 3
 paginate_path: "/page:num/"
 permalink: /:year/:month/:day/:title/
+# The posts' times in one timezone wherever the site is built (a container takes its host's otherwise).
+timezone: Etc/UTC
 # Only the about page in the header (the paginated copies of the home page would each add a "Home" link).
 header_pages:
   - about.markdown
+# minima 2.5's stylesheets use Sass features that Dart Sass now warns about on every build: quiet, so a build (or a
+# watch in a screen) shows what matters.
+sass:
+  quiet_deps: true
+  silence_deprecations:
+    - import
 # No social links, so the theme draws none.
 minima:
   social_links: {}
