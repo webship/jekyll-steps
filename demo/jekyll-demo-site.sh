@@ -155,8 +155,9 @@ ABOUT
 
 # The gems stay with the site (the official Ruby image points BUNDLE_APP_CONFIG elsewhere, so an env var, not a
 # config), unless the gems are the system's (BUNDLE_PATH__SYSTEM: the Webship Workspace's plugin installs them into its
-# image). Gems already installed are taken first.
+# image). The gems already installed are enough when the image has them all: then nothing is fetched, and the lock
+# names this platform only (resolving for every platform from rubygems.org took 186 to 518 MB, past a 512 MB cap).
 [ -n "${BUNDLE_PATH__SYSTEM:-}" ] || export BUNDLE_PATH="${BUNDLE_PATH:-vendor/bundle}"
-bundle install --prefer-local --quiet
+bundle install --local --quiet 2> /dev/null || bundle install --prefer-local --quiet
 bundle exec jekyll build --quiet
 echo "The demo site ${SITE}: Jekyll $(bundle exec jekyll -v | awk '{print $2}') on Ruby $(ruby -e 'print RUBY_VERSION'), $(find _site -name '*.html' | wc -l) pages."
