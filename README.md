@@ -238,6 +238,10 @@ npm run test:must-fail    # 19 assertions that must fail, each with its message 
 
 CI runs all of them on Jekyll 4.4.1 and 4.3.4 on Ruby 3.4.13, and on Jekyll 4.4.1 on Ruby 4.0.10.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
