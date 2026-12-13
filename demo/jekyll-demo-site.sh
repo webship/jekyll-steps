@@ -13,14 +13,15 @@ gem list -i jekyll -v "${JEKYLL_VERSION}" > /dev/null || gem install jekyll -v "
 jekyll "_${JEKYLL_VERSION}_" new "${SITE}" --skip-bundle > /dev/null
 cd "${SITE}"
 
-# The gems the site uses: csv and base64 (Ruby 3.4 no longer bundles them, and Jekyll 4.3 needs both), the sitemap and
-# pagination.
+# The gems the site uses: csv and base64 (Ruby 3.4 no longer bundles them, and Jekyll 4.3 needs both), bigdecimal (Ruby
+# 3.4 no longer bundles it, and Liquid 4 needs it on both lines), the sitemap and pagination.
 cat >> Gemfile <<'GEMS'
 
-# Added by jekyll-demo-site.sh: csv and base64 (no longer bundled with Ruby 3.4, needed by Jekyll 4.3), and the site's
-# plugins.
+# Added by jekyll-demo-site.sh: csv and base64 (no longer bundled with Ruby 3.4, needed by Jekyll 4.3), bigdecimal (no
+# longer bundled with Ruby 3.4, needed by Liquid 4), and the site's plugins.
 gem "csv"
 gem "base64"
+gem "bigdecimal"
 group :jekyll_plugins do
   gem "jekyll-sitemap"
   gem "jekyll-paginate"
