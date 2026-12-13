@@ -55,6 +55,16 @@ gem "base64"
 Jekyll 4.4 declares what it needs and builds on Ruby 3.4 and 4.0 without them; the demo adds them on both lines, which
 does no harm on 4.4.
 
+### Jekyll on Ruby 3.4: add `bigdecimal`
+
+Ruby 3.4 no longer ships `bigdecimal` either, and Liquid 4.0.4 (on both lines) loads it. It came in as a dependency of
+`google-protobuf` until 4.37.0 (2026-12-09), which no longer has it; a site then stops at its first build with
+`cannot load such file -- bigdecimal`. Add it to the site's Gemfile:
+
+```ruby
+gem "bigdecimal"
+```
+
 ## Install
 
 ```bash
