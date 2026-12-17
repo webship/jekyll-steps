@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/jekyll-steps",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Cucumber step definitions for static sites built with Jekyll, a plugin for webship-js (Playwright and Cucumber): steps for what a Jekyll site publishes — its post listing and pager, a post opened and its date, the drafts, future posts and unpublished posts it must leave out (not at their address, not listed, not in its feed), its feed and sitemap and the address they carry, its canonical address, description and structured data, a capped crawl that every internal link answers, its not-found page, and no request outside its address.",
   "main": "tests/step-definitions/jekyll-support.js",
   "files": [
