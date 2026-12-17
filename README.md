@@ -1,5 +1,9 @@
 # jekyll-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/jekyll-steps) · [GitHub](https://github.com/webship/jekyll-steps) · [Issues](https://github.com/webship/jekyll-steps/issues) · [Releases](https://github.com/webship/jekyll-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/jekyll-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/jekyll-steps/2.0.x/assets/logo.svg" alt="Jekyll logo: this pack supports Jekyll" width="96"></p>
 
 Cucumber step definitions for static sites built with Jekyll, for
@@ -68,7 +72,7 @@ gem "bigdecimal"
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/jekyll-steps
+npm install --save-dev webship-js @webship-js/jekyll-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and point the suite at the site:
@@ -89,6 +93,8 @@ worldParameters: {
   },
 },
 ```
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-jekyll`](https://webship.co/docs/webship-workspace/1.0.x/plugins/jekyll) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-jekyll#install).
 
 ## Quick start
 
@@ -153,6 +159,10 @@ site at start for the address it is served at (`SITE_URL`) and serves it with `j
 future and unpublished posts, the feed and the sitemap and the address they carry, a page's canonical address,
 description and structured data, the crawl, the outside requests and the not-found page. Run twice, it passes twice: it
 only reads the site.
+
+## Users and roles
+
+None: the sites this covers have no sign-in, so no account is needed.
 
 ## Settings
 
